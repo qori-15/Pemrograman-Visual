@@ -1,0 +1,187 @@
+================================================================================
+              PANDUAN ALUR UJI COBA LENGKAP (UAT) - RENTFLOW
+            Sisi Admin & Sisi Petugas (Semua Fitur Aplikasi)
+================================================================================
+
+--------------------------------------------------------------------------------
+TAHAP 0 : UJI COBA HALAMAN LOGIN (FrmLogin)
+--------------------------------------------------------------------------------
+1. Jalankan aplikasi (F5 di Visual Studio), pastikan tampilan kiri
+       menampilkan foto hero + logo icon.png + 3 kartu fitur (tanpa titik
+       bulat), dan card kanan berwarna putih bersih tanpa garis pendek.
+2. Uji validasi kosong: klik "Masuk Sistem" saat field kosong -> muncul
+       tanda error (ErrorProvider) pada Username & Password.
+3. Ketik password, centang "Tampilkan password" -> karakter password
+       terlihat; hilangkan centang -> kembali tertutup (*).
+4. Uji akun salah / nonaktif -> muncul peringatan gagal login.
+
+
+================================================================================
+BAGIAN A : ALUR UJI COBA SISI ADMIN (AKSES PENUH)
+================================================================================
+
+1. VERIFIKASI TAMPILAN & HAK AKSES ADMIN
+--------------------------------------------------------------------------------
+[ ] Login menggunakan akun Admin.
+[ ] Pastikan sidebar menampilkan avatar admin.png, role "Admin", dan
+    10 menu lengkap:
+    - Dashboard
+    - Kendaraan
+    - Pelanggan
+    - Sopir
+    - Transaksi Sewa
+    - Jadwal Armada
+    - Operasional
+    - Laporan
+    - Pengguna
+    - Kode Promo
+[ ] Di Dashboard, pastikan tampil:
+    - 4 kartu statistik (termasuk Pendapatan Bulan Ini)
+    - Badge pengingat (jika ada unit terlambat / servis / booking hari ini)
+    - Grafik Pendapatan Sewa Bulanan
+    - Tabel transaksi aktif
+
+2. PENGELOLAAN MASTER DATA (ADMIN)
+--------------------------------------------------------------------------------
+[ ] Pengguna (UcUsers):
+    - Klik "Tambah User" -> buat 1 akun Petugas baru (untuk pengujian Bagian B).
+    - Uji "Edit", "Nonaktifkan", lalu "Aktifkan" kembali akun tersebut.
+
+[ ] Kendaraan (UcVehicles):
+    - Klik "Tambah" -> isi data unit + unggah foto unit -> Simpan.
+    - Pilih unit di tabel -> cek panel pratinjau kanan, klik "Perbesar Foto",
+      uji "Edit" tarif, serta filter Kategori & Status.
+    - (Opsional) Uji "Hapus" pada data dummy yang belum pernah dipakai transaksi.
+
+[ ] Pelanggan (UcCustomers):
+    - Klik "Tambah" -> isi NIK/SIM, telepon, alamat, foto KTP/SIM -> Simpan.
+    - Uji "Edit" dan "Perbesar KTP/SIM", lalu uji "Hapus" hanya pada data
+      dummy tanpa transaksi.
+
+[ ] Sopir (UcDrivers):
+    - Klik "Tambah" -> buat minimal 1 sopir aktif dengan tarif harian.
+    - Uji "Edit", lihat "Riwayat", serta coba "Nonaktifkan" / "Aktifkan".
+
+[ ] Kode Promo (UcPromos):
+    - Klik "Tambah Promo" -> buat 2 promo untuk dites:
+      1) Nominal (misal potong Rp 50.000, min. durasi 1 hari, status Aktif)
+      2) Persen  (misal diskon 10%, min. durasi 2 hari, status Aktif)
+    - Uji "Edit", "Nonaktifkan" / "Aktifkan", dan filter status.
+
+3. ALUR TRANSAKSI SEWA END-TO-END (ADMIN)
+--------------------------------------------------------------------------------
+[ ] Booking / Sewa Baru (Tombol "Sewa Baru"):
+    - Pilih tanggal mulai hari ini (atau tanggal besok untuk uji status Reserved).
+    - Cek daftar kendaraan: ubah tanggal mulai/selesai dan pastikan unit yang
+      bentrok otomatis tersaring/terdeteksi.
+    - Uji mode "Dengan Sopir" -> pilih sopir yang tersedia, lalu masukkan
+      Kode Promo (uji kode valid vs tidak memenuhi min. durasi).
+    - Isi DP (lebih kecil dari total agar menyisakan tagihan), simpan transaksi
+      -> status unit & sopir berubah sesuai jadwal.
+
+[ ] Jadwal Armada (UcFleetSchedule):
+    - Buka menu Jadwal Armada, cek transaksi yang baru dibuat muncul di
+      timeline kalender, lalu klik item jadwal untuk membuka detailnya.
+
+[ ] Cicilan / Pelunasan (Tombol "Bayar Sisa"):
+    - Pilih transaksi yang masih punya sisa tagihan -> klik "Bayar Sisa" ->
+      lakukan pembayaran sebagian atau lunas -> cek riwayat pembayaran dan
+      sisa tagihan berkurang.
+
+[ ] Perpanjangan (Tombol "Perpanjang"):
+    - Pilih transaksi aktif -> klik "Perpanjang" -> tambah durasi sewa ->
+      pastikan sistem mengecek bentrok jadwal kendaraan & sopir serta
+      menghitung tambahan biaya sewa + jasa sopir.
+
+[ ] Pengembalian (Tombol "Proses Kembali"):
+    - Pilih transaksi Active -> klik "Proses Kembali" -> cek perhitungan denda
+      keterlambatan (jika lewat end_date), isi kondisi unit & biaya kerusakan
+      (jika ada), selesaikan pelunasan -> status sewa menjadi Completed, dan
+      unit serta sopir kembali Available / Tersedia.
+
+[ ] Cetak Dokumen (Tombol "Cetak"):
+    - Pilih transaksi -> klik "Cetak" -> periksa pratinjau Struk / BAST
+      menampilkan rincian tarif, jasa sopir (jika pakai sopir), dan potongan
+      promo (jika pakai promo).
+
+[ ] Pembatalan (Tombol "Batalkan"):
+    - Buat 1 transaksi uji coba lagi lalu klik "Batalkan" -> pastikan status
+      sewa batal dan status unit/sopir dilepas kembali.
+
+4. OPERASIONAL & LAPORAN KEUANGAN (ADMIN)
+--------------------------------------------------------------------------------
+[ ] Operasional (UcOperational):
+    - Klik "Catat Baru" -> uji kategori "Servis Kendaraan" (pilih unit ->
+      status unit menjadi Maintenance) dan kategori "Operasional Kantor".
+    - Pilih catatan servis yang berstatus "Dalam Proses" -> klik
+      "Selesai Servis" -> pastikan status unit kembali Available.
+    - Uji "Hapus" pada catatan pengeluaran uji coba.
+
+[ ] Laporan Keuangan (UcReports):
+    - Atur rentang tanggal -> klik "Tampilkan" -> periksa total pemasukan,
+      total pengeluaran, dan Laba Bersih.
+    - Klik "Export Excel" -> buka file .xlsx hasil ekspor untuk memastikan
+      data dan format angka rapi.
+
+5. LOGOUT & KUNCI LAYAR
+--------------------------------------------------------------------------------
+[ ] Klik ikon Logout di samping nama Admin di sidebar (atau tekan Ctrl+Alt+L)
+    -> konfirmasi -> aplikasi kembali ke FrmLogin dengan field password kosong.
+
+
+================================================================================
+BAGIAN B : ALUR UJI COBA SISI PETUGAS (HAK AKSES TERBATAS)
+================================================================================
+
+1. VERIFIKASI PEMBATASAN TAMPILAN & ROLE
+--------------------------------------------------------------------------------
+[ ] Login menggunakan akun Petugas yang sudah dibuat.
+[ ] Pastikan sidebar menampilkan avatar petugas.png, role "Petugas", dan
+    hanya 7 menu yang muncul:
+    - Dashboard
+    - Kendaraan
+    - Pelanggan
+    - Sopir
+    - Transaksi Sewa
+    - Jadwal Armada
+    - Operasional
+    (Menu Laporan, Pengguna, dan Kode Promo tidak tampil di sidebar maupun di
+     menu Navigasi atas; shortcut F7/F9 juga tidak bisa membuka).
+[ ] Di Dashboard, pastikan Kartu Pendapatan Bulan Ini dan Grafik Pendapatan
+    Bulanan tersembunyi -- hanya tampil 3 kartu statistik (Total Armada,
+    Unit Tersedia, Sedang Disewa) dan tabel transaksi aktif yang lebih tinggi.
+
+2. VERIFIKASI BATASAN TIAP MODUL OPERASIONAL
+--------------------------------------------------------------------------------
+[ ] Kendaraan (UcVehicles):
+    - Pastikan tombol Tambah, Edit, dan Hapus tersembunyi.
+    - Petugas hanya bisa mencari/memfilter kendaraan, melihat detail & riwayat,
+      dan klik "Perbesar Foto" (bila foto sudah ada).
+
+[ ] Pelanggan (UcCustomers):
+    - Pastikan tombol Tambah & Edit tetap bisa dipakai, termasuk Tambah /
+      Perbesar Foto KTP/SIM, tetapi tombol Hapus tersembunyi.
+
+[ ] Sopir (UcDrivers):
+    - Pastikan Petugas hanya bisa melihat daftar sopir, memfilter/mencari,
+      dan membuka Riwayat tugas; tombol Tambah, Edit, dan Nonaktifkan
+      tersembunyi.
+
+[ ] Transaksi Sewa (UcRentals) & Jadwal Armada (UcFleetSchedule):
+    - Pastikan Petugas dapat menjalankan seluruh transaksi harian sama seperti
+      Admin: Sewa Baru (termasuk memilih Sopir dan menerapkan Kode Promo yang
+      dibuat Admin), Bayar Sisa, Perpanjang, Proses Kembali, Cetak, Batalkan,
+      dan melihat Jadwal Armada.
+
+[ ] Operasional (UcOperational):
+    - Pastikan filter kategori terkunci pada "Servis Kendaraan" (disabled),
+      tombol Hapus tersembunyi, dan Petugas tetap bisa klik "Catat Baru"
+      (servis kendaraan) serta "Selesai Servis".
+
+3. PENUTUPAN SESI PETUGAS
+--------------------------------------------------------------------------------
+[ ] Uji tombol ikon Logout atau menu Keamanan -> Kunci Aplikasi (Ctrl+Alt+L),
+    pastikan kembali ke FrmLogin, lalu tutup aplikasi (X) untuk memastikan
+    proses aplikasi benar-benar berhenti.
+================================================================================
+

@@ -1,0 +1,29 @@
+
+# Visual Studio
+.vs/
+*.suo
+*.user
+
+# Build output
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+
+# Compiled files
+*.exe
+*.dll
+*.pdb
+*.cache
+
+# Temporary files
+*.tmp
+*.log
+Thumbs.db
+Desktop.ini
+
+# NuGet
+.nuget/
+
